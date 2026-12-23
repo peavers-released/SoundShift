@@ -1,0 +1,8 @@
+{
+  "app": "node --import tsx app.ts",
+  "context": {
+    "account": "508473919931",
+    "region": "us-east-2",
+    "domain": "soundshift.forloop.space"
+  }
+}

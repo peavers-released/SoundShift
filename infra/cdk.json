@@ -1,7 +1,7 @@
 {
   "app": "node --import tsx app.ts",
   "context": {
-    "account": "",
+    "account": "508473919931",
     "domain": ""
   }
 }

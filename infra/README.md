@@ -25,8 +25,8 @@ npm run synth
 
 ## Deploying
 
-Once, after making the AWS project: put its number in `cdk.json` as `account`. Until then nothing can
-be deployed, and after that a deploy signed in to any other account is refused.
+`account` in `cdk.json` is the only account this deploys to: a deploy signed in to any other is refused.
+The site lives in us-east-2.
 
 ```sh
 aws login --profile soundshift

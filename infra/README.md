@@ -5,9 +5,9 @@ Firebase Hosting still serves https://sound-shift.web.app, and `deploy-website.y
 
 | | |
 |---|---|
-| `cdk.json` | `account` and `region`: the AWS project's number and Region. `domain`: empty, as the site has no domain of its own |
+| `cdk.json` | `account` and `region`: the AWS project's number and Region. `domain`: the site's address. Emptying it takes the site off that address |
 | `stack.ts` | the bucket, CloudFront, its headers and the upload |
-| `certificate.ts`, `certificateHandler.ts` | only used when `domain` is set: the certificate, which CloudFront needs from us-east-1 |
+| `certificate.ts`, `certificateHandler.ts` | the certificate, which CloudFront needs from us-east-1. An AWS project can't have a stack there, so a Lambda asks for it |
 
 Any address without a file gets the app with a 200, as on Firebase. Files in `assets/` have a hash in
 their names and are cached for a year; everything else is checked on every visit. The
@@ -38,8 +38,27 @@ npm run deploy
 The site is then at the `SiteUrl` output. Every later change is the same: build `website/`, then
 `npm run deploy`.
 
+## The domain
+
+DNS for forloop.space is at Cloudflare. Two CNAME records there belong to this site, both **DNS only**
+(grey cloud):
+
+- the one in the outputs `ValidationName` and `ValidationValue`, which proves the domain is ours. Leave
+  it there for good: the certificate is renewed through it.
+- `soundshift`, to the `CloudFrontDomain` output.
+
+A deploy that sets or changes `domain` waits for the first one, for 55 minutes at most, and then undoes
+itself. While it waits, read the record with:
+
+```sh
+aws acm list-certificates --region us-east-1
+aws acm describe-certificate --region us-east-1 --certificate-arn <arn> \
+  --query "Certificate.DomainValidationOptions[0].ResourceRecord"
+```
+
 ## Going back
 
 - **To Firebase:** nothing to do while Firebase Hosting is running: sound-shift.web.app is separate from this.
 - **To an earlier version of the site:** check out that commit, build `website/` and deploy.
-- **Everything:** `npx cdk destroy`. The bucket goes too; all that is in it is built from this repository.
+- **Off the domain:** remove the `soundshift` record, then empty `domain` and deploy.
+- **Everything:** `npx cdk destroy`, after removing the `soundshift` record. The bucket goes too; all that is in it is built from this repository.

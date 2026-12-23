@@ -17,7 +17,7 @@ after(() => rmSync(site, { recursive: true }));
 const synth = (domain?: string) =>
   Template.fromStack(new SiteStack(new App({ context: { "aws:cdk:bundling-stacks": [] } }), "Test", { site, domain }));
 const plain = synth();
-const withDomain = synth("example.com");
+const withDomain = synth("soundshift.forloop.space");
 
 test("the bucket is private, and only CloudFront reads it", () => {
   plain.resourceCountIs("AWS::S3::Bucket", 1);
@@ -92,10 +92,10 @@ test("without a domain there is no certificate to wait for", () => {
 });
 
 test("with a domain, CloudFront answers on it with the certificate", () => {
-  const [certificate] = Object.keys(withDomain.findResources("Custom::CloudFrontCertificate", { Properties: { Domain: "example.com" } }));
+  const [certificate] = Object.keys(withDomain.findResources("Custom::CloudFrontCertificate", { Properties: { Domain: "soundshift.forloop.space" } }));
   withDomain.hasResourceProperties("AWS::CloudFront::Distribution", {
     DistributionConfig: {
-      Aliases: ["example.com"],
+      Aliases: ["soundshift.forloop.space"],
       ViewerCertificate: { AcmCertificateArn: { Ref: certificate }, SslSupportMethod: "sni-only", MinimumProtocolVersion: Match.stringLikeRegexp("^TLSv1\\.[23]") },
     },
   });

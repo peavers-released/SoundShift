@@ -1,12 +1,14 @@
 # The SoundShift website on AWS
 
 The CDK app that hosts `website/`: a private S3 bucket behind CloudFront, in an AWS project of its own.
-Firebase Hosting still serves https://sound-shift.web.app, and `deploy-website.yml` still deploys there.
+It is at https://soundshift.forloop.space. The old address, https://sound-shift.web.app, belongs to
+Firebase and only redirects here (`firebase-redirect/`).
 
 | | |
 |---|---|
 | `cdk.json` | `account` and `region`: the AWS project's number and Region. `domain`: the site's address. Emptying it takes the site off that address |
 | `stack.ts` | the bucket, CloudFront, its headers and the upload |
+| `github.ts` | lets GitHub Actions deploy, from `master` only and without a stored key |
 | `certificate.ts`, `certificateHandler.ts` | the certificate, which CloudFront needs from us-east-1. An AWS project can't have a stack there, so a Lambda asks for it |
 
 Any address without a file gets the app with a 200, as on Firebase. Files in `assets/` have a hash in
@@ -25,6 +27,11 @@ npm run synth
 
 ## Deploying
 
+`deploy-website.yml` deploys every change to `website/` or `infra/` that reaches `master`, and can be
+started by hand on GitHub. Pull requests are only built and tested.
+
+### By hand
+
 `account` in `cdk.json` is the only account this deploys to: a deploy signed in to any other is refused.
 
 ```sh
@@ -32,11 +39,12 @@ aws login --profile soundshift
 export AWS_PROFILE=soundshift       # PowerShell: $env:AWS_PROFILE = "soundshift"
 npx cdk bootstrap                   # once
 npx cdk diff
-npm run deploy
+npm run deploy                      # the site
+npm run deploy:github               # what lets GitHub deploy: once, and after a change to github.ts
 ```
 
-The site is then at the `SiteUrl` output. Every later change is the same: build `website/`, then
-`npm run deploy`.
+GitHub never deploys `github.ts` itself. It names the repository and the branch, so renaming either
+stops the deploys until `deploy:github` has run again.
 
 ## The domain
 
@@ -58,7 +66,10 @@ aws acm describe-certificate --region us-east-1 --certificate-arn <arn> \
 
 ## Going back
 
-- **To Firebase:** nothing to do while Firebase Hosting is running: sound-shift.web.app is separate from this.
-- **To an earlier version of the site:** check out that commit, build `website/` and deploy.
+- **To an earlier version of the site:** revert the commit on `master`, or check out the older one, build
+  `website/` and deploy by hand.
+- **The redirect from sound-shift.web.app:** in the Firebase console, under Hosting, roll back to the
+  release before it. Firebase then serves the site as it was on that day.
+- **Deploys from GitHub:** `npx cdk destroy SoundShiftGitHub`. The site stays up.
 - **Off the domain:** remove the `soundshift` record, then empty `domain` and deploy.
-- **Everything:** `npx cdk destroy`, after removing the `soundshift` record. The bucket goes too; all that is in it is built from this repository.
+- **Everything:** `npx cdk destroy --all`, after removing the `soundshift` record. The bucket goes too; all that is in it is built from this repository.

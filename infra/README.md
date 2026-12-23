@@ -5,7 +5,7 @@ Firebase Hosting still serves https://sound-shift.web.app, and `deploy-website.y
 
 | | |
 |---|---|
-| `cdk.json` | `account`: the AWS project's number. `domain`: empty, as the site has no domain of its own |
+| `cdk.json` | `account` and `region`: the AWS project's number and Region. `domain`: empty, as the site has no domain of its own |
 | `stack.ts` | the bucket, CloudFront, its headers and the upload |
 | `certificate.ts`, `certificateHandler.ts` | only used when `domain` is set: the certificate, which CloudFront needs from us-east-1 |
 
@@ -26,7 +26,6 @@ npm run synth
 ## Deploying
 
 `account` in `cdk.json` is the only account this deploys to: a deploy signed in to any other is refused.
-The site lives in us-east-2.
 
 ```sh
 aws login --profile soundshift

@@ -16,7 +16,7 @@ if (!existsSync(`${site}/index.html`)) {
 const account = targetAccount(context("account"), process.env.CDK_DEFAULT_ACCOUNT);
 
 const stack = new SiteStack(app, "SoundShift", {
-  env: { account, region: process.env.CDK_DEFAULT_REGION },
+  env: { account, region: context("region") },
   site,
   domain: context("domain") || undefined,
 });

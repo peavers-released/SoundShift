@@ -1,0 +1,18 @@
+{
+  "hosting": {
+    "public": "public",
+    "ignore": ["**/.*"],
+    "redirects": [
+      {
+        "source": "/",
+        "destination": "https://soundshift.forloop.space/",
+        "type": 302
+      },
+      {
+        "regex": "/(?P<path>.+)",
+        "destination": "https://soundshift.forloop.space/:path",
+        "type": 302
+      }
+    ]
+  }
+}

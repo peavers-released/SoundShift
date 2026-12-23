@@ -1,0 +1,26 @@
+name: Redirect sound-shift.web.app
+
+# Replaces the old site on Firebase with a redirect to https://soundshift.forloop.space.
+# Needed once, and again only when firebase-redirect/ changes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  redirect:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOUND_SHIFT }}
+          projectId: sound-shift
+          channelId: live
+          entryPoint: firebase-redirect

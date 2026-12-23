@@ -10,7 +10,8 @@
     "build": "tsc --noEmit",
     "test": "node --import tsx --test \"*.test.ts\"",
     "synth": "cdk synth --quiet",
-    "deploy": "cdk deploy --require-approval never"
+    "deploy": "cdk deploy SoundShift --require-approval never",
+    "deploy:github": "cdk deploy SoundShiftGitHub"
   },
   "devDependencies": {
     "@aws-sdk/client-acm": "^3.1196.0",

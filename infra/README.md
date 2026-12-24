@@ -35,7 +35,6 @@ started by hand on GitHub. Pull requests are only built and tested.
 `account` in `cdk.json` is the only account this deploys to: a deploy signed in to any other is refused.
 
 ```sh
-aws login --profile soundshift
 export AWS_PROFILE=soundshift       # PowerShell: $env:AWS_PROFILE = "soundshift"
 npx cdk bootstrap                   # once
 npx cdk diff

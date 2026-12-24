@@ -1,12 +1,8 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { Annotations, App } from "aws-cdk-lib";
-import { NO_ACCOUNT, targetAccount } from "./environment";
-import { GitHubDeployStack } from "./github";
-import { SiteStack } from "./stack";
-
-const app = new App();
-const context = (key: string) => String(app.node.tryGetContext(key) ?? "").trim();
+import { GitHubDeployRole, PeaversApp } from "@peavers/cdk";
+import { Stack } from "aws-cdk-lib";
+import { DEPLOY_ROLE, SiteStack } from "./stack";
 
 const site = fileURLToPath(new URL("../website/dist", import.meta.url));
 if (!existsSync(`${site}/index.html`)) {
@@ -14,20 +10,11 @@ if (!existsSync(`${site}/index.html`)) {
 }
 
 // The site has an AWS project to itself. Other AWS sign-ins on the same computer must not get it.
-const account = targetAccount(context("account"), process.env.CDK_DEFAULT_ACCOUNT);
+const app = new PeaversApp({ app: "soundshift", environment: "prod", owner: "peavers" });
 
-const env = { account, region: context("region") };
+new SiteStack(app, "SoundShift", { env: app.target, site, domain: app.setting("domain") || undefined });
 
-const stack = new SiteStack(app, "SoundShift", {
-  env,
-  site,
-  domain: context("domain") || undefined,
+// A stack of its own, deployed by hand, so that a run on GitHub never changes what lets it in.
+new GitHubDeployRole(new Stack(app, "SoundShiftGitHub", { env: app.target }), "Default", {
+  repository: "peavers-released/SoundShift", branch: "master", roleName: DEPLOY_ROLE,
 });
-new GitHubDeployStack(app, "SoundShiftGitHub", { env, repository: "peavers-released/SoundShift", branch: "master" });
-
-if (account === NO_ACCOUNT) {
-  Annotations.of(stack).addWarningV2(
-    "soundshift:noAccount",
-    "This can't be deployed yet: set \"account\" in infra/cdk.json to the number of SoundShift's AWS project.",
-  );
-}

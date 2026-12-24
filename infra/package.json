@@ -14,13 +14,11 @@
     "deploy:github": "cdk deploy SoundShiftGitHub"
   },
   "devDependencies": {
-    "@aws-sdk/client-acm": "^3.1196.0",
-    "@types/aws-lambda": "^8.10.166",
+    "@peavers/cdk": "^0.2.0",
     "@types/node": "^24.19.5",
     "aws-cdk": "^2.1152.0",
     "aws-cdk-lib": "^2.279.0",
     "constructs": "^10.8.1",
-    "esbuild": "^0.28.2",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3"
   }

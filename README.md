@@ -41,7 +41,6 @@ Download the latest installer from the [Releases](https://github.com/peavers/sou
 soundshift/
 ├── desktop/     # Tauri desktop application
 ├── website/     # Landing page website
-├── infra/       # Hosting for the website, on AWS
 ├── firebase-redirect/ # Redirect from the old website address
 └── screenshots/ # Shared app screenshots
 ```
@@ -66,7 +65,7 @@ npm install
 npm run dev
 ```
 
-Changes that reach `master` are deployed to https://soundshift.forloop.space. See [infra/README.md](infra/README.md).
+Changes that reach `master` are deployed to https://soundshift.forloop.space. What it runs on is in a repository of its own, `SoundShift-cdk`.
 
 ## Tech Stack
 

@@ -1,0 +1,43 @@
+name: Website
+
+on:
+  push:
+    branches: [master]
+    paths: ['website/**', '.github/workflows/website.yml']
+  pull_request:
+    paths: ['website/**', '.github/workflows/website.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: Build the website
+        working-directory: website
+        run: |
+          npm ci
+          npm run build
+
+  # What it runs on in AWS, and its deploys, are in SoundShift-cdk.
+  deploy:
+    needs: build
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      id-token: write
+    uses: peavers/.github/.github/workflows/dispatch.yml@v1
+    with:
+      repository: peavers-code/SoundShift-cdk
+      event-type: app-changed
+      payload: '{"sha": "${{ github.sha }}"}'
+      runner: ubuntu-latest

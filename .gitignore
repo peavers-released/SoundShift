@@ -9,6 +9,9 @@ desktop/dist/
 website/dist/
 desktop/src-tauri/target/
 
+# Left in older clones, from when the AWS setup was in infra/
+cdk.out/
+
 # IDE
 .idea/
 .vscode/

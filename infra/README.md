@@ -47,6 +47,12 @@ npm run deploy:github               # what lets GitHub deploy: once, and after a
 GitHub never deploys the role itself. It names the repository and the branch, so renaming either
 stops the deploys until `deploy:github` has run again.
 
+## Alarms
+
+An email goes to the address in `@peavers/cdk` when the site is down or a Lambda fails. It also tells when a site is back. AWS sends that
+address a link once, and no alarm arrives until it has been opened. The link works for two days. After that,
+subscribe the address to the topic again in the SNS console, which sends a new one.
+
 ## The domain
 
 DNS for forloop.space is at Cloudflare. Two CNAME records there belong to this site, both **DNS only**

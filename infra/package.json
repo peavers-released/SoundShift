@@ -14,7 +14,7 @@
     "deploy:github": "cdk deploy SoundShiftGitHub"
   },
   "devDependencies": {
-    "@peavers/cdk": "^0.2.0",
+    "@peavers/cdk": "^0.3.0",
     "@types/node": "^24.19.5",
     "aws-cdk": "^2.1152.0",
     "aws-cdk-lib": "^2.279.0",

@@ -24,6 +24,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # Vault, for the registry's password
 
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +46,16 @@ jobs:
           npm ci
           npm run build
 
+      # @peavers/cdk is private. A pull request from a fork can't sign in, so it only builds the website.
+      - name: Sign in to the registry
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: peavers/.github/actions/nexus-auth@v1
+        with:
+          npm: true
+          npm-scope: "@peavers"
+
       - name: Check infrastructure
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         working-directory: infra
         run: |
           npm ci
@@ -85,6 +97,12 @@ jobs:
         with:
           name: website-dist
           path: website/dist
+
+      - name: Sign in to the registry
+        uses: peavers/.github/actions/nexus-auth@v1
+        with:
+          npm: true
+          npm-scope: "@peavers"
 
       - name: Install CDK
         working-directory: infra

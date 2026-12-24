@@ -7,9 +7,11 @@ Firebase and only redirects here (`firebase-redirect/`).
 | | |
 |---|---|
 | `cdk.json` | `account` and `region`: the AWS project's number and Region. `domain`: the site's address. Emptying it takes the site off that address |
-| `stack.ts` | the bucket, CloudFront, its headers and the upload |
-| `github.ts` | lets GitHub Actions deploy, from `master` only and without a stored key |
-| `certificate.ts`, `certificateHandler.ts` | the certificate, which CloudFront needs from us-east-1. An AWS project can't have a stack there, so a Lambda asks for it |
+| `stack.ts` | what is this site's own: its address and its headers |
+| `app.ts` | the site, and what lets GitHub Actions deploy, from `master` only and without a stored key |
+
+The bucket, CloudFront, the certificate, the deploy role and the tags `app`, `env` and `owner` come from `@peavers/cdk`,
+which is private: only its owner can install and deploy this folder.
 
 Any address without a file gets the app with a 200, as on Firebase. Files in `assets/` have a hash in
 their names and are cached for a year; everything else is checked on every visit. The
@@ -39,10 +41,10 @@ export AWS_PROFILE=soundshift       # PowerShell: $env:AWS_PROFILE = "soundshift
 npx cdk bootstrap                   # once
 npx cdk diff
 npm run deploy                      # the site
-npm run deploy:github               # what lets GitHub deploy: once, and after a change to github.ts
+npm run deploy:github               # what lets GitHub deploy: once, and after a change to the deploy role
 ```
 
-GitHub never deploys `github.ts` itself. It names the repository and the branch, so renaming either
+GitHub never deploys the role itself. It names the repository and the branch, so renaming either
 stops the deploys until `deploy:github` has run again.
 
 ## The domain

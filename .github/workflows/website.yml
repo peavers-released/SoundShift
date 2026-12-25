@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -40,4 +40,4 @@ jobs:
       repository: peavers-code/SoundShift-cdk
       event-type: app-changed
       payload: '{"sha": "${{ github.sha }}"}'
-      runner: ubuntu-latest
+      runner: blacksmith-2vcpu-ubuntu-2404

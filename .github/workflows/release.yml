@@ -26,7 +26,7 @@ jobs:
     if: github.event.inputs.bump_version == 'true'
     permissions:
       contents: write
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     outputs:
       version: ${{ steps.bump.outputs.new_version }}
 
@@ -98,7 +98,7 @@ jobs:
     if: always() && (needs.bump-version.result == 'success' || needs.bump-version.result == 'skipped')
     permissions:
       contents: write
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     outputs:
       release_id: ${{ steps.create-release.outputs.release_id }}
       version: ${{ steps.get-version.outputs.version }}
@@ -174,7 +174,7 @@ jobs:
     needs: create-release
     permissions:
       contents: write
-    runs-on: windows-latest
+    runs-on: blacksmith-4vcpu-windows-2025
 
     steps:
       - uses: actions/checkout@v4
@@ -290,7 +290,7 @@ jobs:
     needs: [create-release, build-windows]
     permissions:
       contents: write
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
 
     steps:
       - name: Publish release

@@ -11,7 +11,7 @@ permissions:
 jobs:
   redirect:
     if: github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 10
 
     steps:
